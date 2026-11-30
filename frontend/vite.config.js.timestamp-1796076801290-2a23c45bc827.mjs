@@ -1,0 +1,13 @@
+import "node:module";
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+var vite_config_default = defineConfig({
+	plugins: [react()],
+	server: {
+		port: 5173,
+		proxy: { "/api": "http://localhost:3333" }
+	}
+});
+export { vite_config_default as default };
+
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoidml0ZS5jb25maWcuanMiLCJuYW1lcyI6W10sInNvdXJjZXMiOlsiL3Nlc3Npb25zL3Jjdy0wMTVxdnI2N3RmcHJ2azh5cTFqbmd1bTMvbW50L0NyZWF0ZWl0L2Zyb250ZW5kL3ZpdGUuY29uZmlnLmpzIl0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IGRlZmluZUNvbmZpZyB9IGZyb20gJ3ZpdGUnO1xuaW1wb3J0IHJlYWN0IGZyb20gJ0B2aXRlanMvcGx1Z2luLXJlYWN0JztcblxuLy8gRW0gZGVzZW52b2x2aW1lbnRvLCAvYXBpIMOpIHJlcGFzc2FkbyBwYXJhIG8gYmFjay1lbmQgbmEgcG9ydGEgMzMzM1xuZXhwb3J0IGRlZmF1bHQgZGVmaW5lQ29uZmlnKHtcbiAgcGx1Z2luczogW3JlYWN0KCldLFxuICBzZXJ2ZXI6IHsgcG9ydDogNTE3MywgcHJveHk6IHsgJy9hcGknOiAnaHR0cDovL2xvY2FsaG9zdDozMzMzJyB9IH0sXG59KTtcbiJdLCJtYXBwaW5ncyI6Ijs7O0FBSUEsSUFBQSxzQkFBZSxhQUFhO0NBQzFCLFNBQVMsQ0FBQyxNQUFNLENBQUM7Q0FDakIsUUFBUTtFQUFFLE1BQU07RUFBTSxPQUFPLEVBQUUsUUFBUSx3QkFBd0I7Q0FBRTtBQUNuRSxDQUFDIn0=

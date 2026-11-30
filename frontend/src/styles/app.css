@@ -473,3 +473,96 @@ h1,h2,h3 {letter-spacing:-.035em}
 @media (max-width:480px){.campos-dupla{grid-template-columns:1fr}}
 .selo-patrocinador {display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--amarelo);color:var(--texto)}
 .carregar-mais {align-self:center;margin:4px auto 8px;display:flex}
+
+/* =========================================================
+   Transições e animações
+   (o bloco prefers-reduced-motion lá em cima desliga tudo)
+   ========================================================= */
+:root {
+  --suave: cubic-bezier(.22, .61, .36, 1);
+  --mola: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+@keyframes entrar-cima { from { opacity: 0; transform: translateY(14px); } }
+@keyframes entrar-lado { from { opacity: 0; transform: translateX(24px); } }
+@keyframes aparecer { from { opacity: 0; } }
+@keyframes surgir { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+@keyframes pulo { 40% { transform: scale(1.28); } 70% { transform: scale(.92); } }
+@keyframes aviso-entra { from { opacity: 0; transform: translate(-50%, 16px); } }
+@keyframes aviso-sai { to { opacity: 0; transform: translate(-50%, 16px); } }
+@keyframes brilho { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Troca de página: fade + leve subida.
+   "backwards" (e não "both") para não deixar transform fixo no wrapper,
+   senão os modais com position:fixed dentro da página quebram. */
+.pagina { animation: entrar-cima .38s var(--suave) backwards; }
+
+/* Cards entram em cascata */
+.coluna-principal > *, .coluna-lateral > *, .grade > *, .painel-lista > * {
+  animation: entrar-cima .45s var(--suave) backwards;
+}
+.coluna-principal > :nth-child(2), .coluna-lateral > :nth-child(2), .grade > :nth-child(2), .painel-lista > :nth-child(2) { animation-delay: .05s; }
+.coluna-principal > :nth-child(3), .coluna-lateral > :nth-child(3), .grade > :nth-child(3), .painel-lista > :nth-child(3) { animation-delay: .1s; }
+.coluna-principal > :nth-child(4), .coluna-lateral > :nth-child(4), .grade > :nth-child(4), .painel-lista > :nth-child(4) { animation-delay: .15s; }
+.coluna-principal > :nth-child(5), .coluna-lateral > :nth-child(5), .grade > :nth-child(5), .painel-lista > :nth-child(5) { animation-delay: .2s; }
+.coluna-principal > :nth-child(n+6), .coluna-lateral > :nth-child(n+6), .grade > :nth-child(n+6), .painel-lista > :nth-child(n+6) { animation-delay: .25s; }
+.coluna-lateral > * { animation-name: entrar-lado; }
+
+/* Postagens (inclusive as que chegam depois, no "carregar mais" ou em tempo real) */
+.post { animation: entrar-cima .4s var(--suave) backwards; }
+.comentario, .admin-linha, .ranking-linha { animation: aparecer .35s var(--suave) backwards; }
+
+/* Login / cadastro */
+.auth-marca .logo { animation: surgir .7s var(--suave) backwards; }
+.auth-marca h1 { animation: entrar-cima .6s var(--suave) .12s backwards; }
+.auth-marca .slogan { animation: entrar-cima .6s var(--suave) .22s backwards; }
+.auth-form { animation: entrar-lado .55s var(--suave) .1s backwards; }
+
+/* Modais */
+.modal-fundo { animation: aparecer .22s ease-out; }
+.modal { animation: surgir .32s var(--mola); }
+
+/* Aviso (toast): entra, fica ~3s e sai sozinho */
+.aviso { animation: aviso-entra .3s var(--mola), aviso-sai .3s ease-in 3.2s forwards; }
+
+/* Hover / foco em geral */
+.btn { transition: background .2s, border-color .2s, color .2s, box-shadow .2s, transform .15s var(--suave); }
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:active:not(:disabled), .chip:active, .icone-btn:active, .nav-inferior .mais:active { transform: scale(.96); }
+.chip, .icone-btn, .categorias-opcoes button, .foto-escolher, .nova-acao .falso-campo, .post-apagar, .comentario-apagar,
+.post-acoes button, .post-acoes a, .novas-postagens, .trocar, a {
+  transition: background .2s, border-color .2s, color .2s, box-shadow .2s, transform .15s var(--suave);
+}
+.chip:hover:not([aria-pressed='true']) { border-color: var(--gelo); }
+.categorias-opcoes button:hover:not([aria-pressed='true']) { border-color: var(--gelo); transform: translateY(-2px); }
+.campo input, .campo textarea, .campo select, .campo-prefixo, .busca-topo, .comentar textarea {
+  transition: border-color .2s, box-shadow .2s;
+}
+.campo input:focus, .campo textarea:focus, .campo select:focus, .campo-prefixo:focus-within, .busca-topo:focus-within, .comentar textarea:focus {
+  box-shadow: 0 0 0 4px #1d5b321f;
+}
+
+/* Cards levantam um pouco no hover */
+.card { transition: box-shadow .25s var(--suave), transform .25s var(--suave), border-color .25s; }
+.post:hover, .recompensa:hover, .desafio-card:hover, .painel-item:hover { transform: translateY(-2px); box-shadow: 0 12px 28px #544d231c; }
+.post-foto { transition: transform .4s var(--suave); }
+.post:hover .post-foto { transform: scale(1.01); }
+
+/* Menu lateral e navegação inferior */
+.menu a, .menu button.menu-item { transition: background .2s, color .2s, box-shadow .2s, padding-left .2s var(--suave); }
+.menu a:not(.marca):not(.ativo):hover { padding-left: 18px; }
+.nav-inferior a { transition: color .2s; }
+.nav-inferior a svg { transition: transform .25s var(--mola); }
+.nav-inferior a.ativo svg { transform: translateY(-2px) scale(1.1); }
+.nav-inferior .mais { transition: transform .2s var(--mola); }
+
+/* Curtir: "pulo" no ícone quando ativa */
+.post-acoes button[aria-pressed='true'] svg { animation: pulo .4s var(--mola); }
+
+/* Barra de progresso cresce ao aparecer */
+.barra > span { transition: width .6s var(--suave); transform-origin: left; animation: crescer .8s var(--suave) .2s backwards; }
+@keyframes crescer { from { transform: scaleX(0); } }
+
+/* Botão "N novas postagens" desce do topo */
+.novas-postagens { animation: entrar-cima .35s var(--mola) backwards; animation-name: descer; }
+@keyframes descer { from { opacity: 0; transform: translateY(-12px); } }

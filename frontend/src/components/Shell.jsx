@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 
 import Avatar from './Avatar.jsx';
@@ -17,6 +17,7 @@ const itens = [
 export default function Shell() {
   const { usuario, sair } = useAuth();
   const navegar = useNavigate();
+  const local = useLocation();
   const [registrando, setRegistrando] = useState(false);
   const [ultimaPostagem, setUltimaPostagem] = useState(null);
   const [aviso, setAviso] = useState('');
@@ -76,7 +77,10 @@ export default function Shell() {
         </nav>
 
         <main>
-          <Outlet context={{ abrirRegistro: () => setRegistrando(true), ultimaPostagem, avisar }} />
+          {/* a key faz a página "entrar" de novo a cada troca de rota (animação no CSS) */}
+          <div key={local.pathname} className="pagina">
+            <Outlet context={{ abrirRegistro: () => setRegistrando(true), ultimaPostagem, avisar }} />
+          </div>
         </main>
       </div>
 
@@ -91,7 +95,7 @@ export default function Shell() {
       </nav>
 
       {registrando && <RegistrarAcao aoFechar={fecharRegistro} aoPublicar={publicada} />}
-      {aviso && <div className="aviso" role="status">{aviso}</div>}
+      {aviso && <div key={aviso} className="aviso" role="status">{aviso}</div>}
     </>
   );
 }
