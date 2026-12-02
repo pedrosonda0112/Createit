@@ -30,7 +30,10 @@ create-it/
 ├── database-mysql/   scripts SQL do banco usado em produção (MySQL 8)
 │   ├── 01_schema.sql      tabelas, constraints, índices, triggers, procedure e views
 │   ├── 02_seed.sql        carga de dados de teste
-│   └── 03_seguranca.sql   papéis e usuários de acesso (GRANT)
+│   ├── 03_seguranca.sql   papéis e usuários de acesso (GRANT)
+│   ├── 04_patrocinador.sql  migração do acesso de patrocinadores (só para bancos antigos)
+│   ├── 05_dados_demo.sql    carga de dados para demonstração
+│   └── 06_resgates_demo.sql vouchers de demonstração
 ├── backend/          API em Node.js + Express
 ├── frontend/         app web em React + Vite
 ├── mobile/           app Android/iOS em React Native + Expo
@@ -51,6 +54,15 @@ mysql -u root -p < 01_schema.sql      # cria o banco createit, tabelas, triggers
 mysql -u root -p < 02_seed.sql        # dados de teste (senha de todos: create123)
 mysql -u root -p < 03_seguranca.sql   # papéis e usuários (troque as senhas antes!)
 ```
+
+Para deixar o app cheio de dados para uma apresentação (opcional, pode rodar mais de uma vez):
+
+```bash
+mysql -u root -p < 05_dados_demo.sql    # 13 contas, 13 desafios, 12 recompensas, 49 postagens, curtidas, comentários e vouchers
+mysql -u root -p < 06_resgates_demo.sql # mais 14 vouchers
+```
+
+Se o banco foi criado antes do acesso de patrocinadores (ex.: o do Aiven), rode também, uma vez só, o `04_patrocinador.sql`.
 
 No Aiven, use o host, a porta e o usuário `avnadmin` do **Service URI** (a porta não é a 3306) e acrescente `--ssl-mode=REQUIRED`. No MySQL Workbench, basta abrir cada arquivo e executar tudo, porque ele entende o `DELIMITER`.
 
@@ -73,7 +85,7 @@ npm install
 npm run dev              # app em http://localhost:5173
 ```
 
-Entre com **demo@createit.com** e a senha **create123** (todos os usuários de teste usam essa senha).
+Entre com **demo@createit.com** e a senha **create123** (todos os usuários de teste usam essa senha). Para ver o painel de empresa, entre com **patrocinador@createit.com**.
 
 ### 4. Publicar na Vercel
 
@@ -103,6 +115,23 @@ Quem tem `admin = 1` modera pelo próprio site e app: apaga postagens e comentá
 UPDATE createit.usuario SET admin = 1 WHERE email = 'voce@email.com';
 ```
 
+Os outros podem ser promovidos pelo painel.
+
+### Patrocinadores
+
+Uma conta ligada a uma empresa parceira (`usuario.id_patrocinador`) ganha o menu **Patrocinador** no site (no celular, o atalho fica na Início). Lá a empresa:
+
+- **cria, edita e encerra desafios**: título, descrição, categoria das ações, meta, bônus e período;
+- **cria, edita e encerra recompensas**: custo em pontos, estoque e validade;
+- acompanha participantes, ações validadas, quem concluiu, resgates e pontos trocados (views `vw_desafio_painel` e `vw_recompensa_painel`);
+- **dá baixa nos vouchers** que o cliente apresenta no balcão (o resgate passa de `ativo` para `usado`).
+
+*Encerrar* tira do ar na hora e mantém o histórico. *Apagar* só é permitido enquanto ninguém participou do desafio ou resgatou a recompensa. A API confere o vínculo no banco a cada pedido e só deixa a empresa mexer nos itens dela.
+
+O vínculo é feito pelo admin: no painel **Admin**, cadastre a empresa em **Empresas parceiras > Nova** e, depois, edite a conta da pessoa e escolha a empresa em **Conta de patrocinador**. Conta de teste: `patrocinador@createit.com` (Empório Granel Vivo). Depois do `05_dados_demo.sql` também existem `cafe@`, `pedal@` e `viveiro@createit.com`.
+
+No banco que já existia antes dessa função (ex.: o do Aiven), rode uma vez o `database-mysql/04_patrocinador.sql`.
+
 ## Onde os conceitos de banco aparecem
 
 | Conceito | Onde |
@@ -112,7 +141,7 @@ UPDATE createit.usuario SET admin = 1 WHERE email = 'voce@email.com';
 | Constraints | `CHECK` de saldo nunca negativo, status válidos, datas do desafio, porte do patrocinador, ninguém segue a si mesmo |
 | Triggers | `trg_creditar_pontos`: ao validar uma postagem, credita os pontos, sobe o nível e libera conquistas. `trg_estornar_pontos`: ao apagar, tira os pontos e as conquistas que ela deu |
 | Procedure com transação | `sp_resgatar`: trava saldo e estoque (`FOR UPDATE`), debita os pontos, baixa o estoque e gera o voucher de uma vez, ou desfaz tudo |
-| Views | `vw_feed`, `vw_ranking`, `vw_impacto_categoria` |
+| Views | `vw_feed`, `vw_ranking`, `vw_impacto_categoria`, `vw_desafio_painel`, `vw_recompensa_painel` |
 | Índices | feed por usuário/data, postagens por data, ranking por pontos |
 | Segurança | papéis `papel_app`, `papel_relatorio` e `papel_admin` com GRANT tabela por tabela; a API conecta com um usuário restrito; senhas com bcrypt |
 | Hospedagem | MySQL 8 gerenciado no Aiven, com SSL |

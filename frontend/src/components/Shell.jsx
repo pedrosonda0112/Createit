@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
-import { fmt } from '../util.js';
+
 import Avatar from './Avatar.jsx';
 import Icone from './Icone.jsx';
 import RegistrarAcao from './RegistrarAcao.jsx';
 
 const itens = [
-  { para: '/', nome: 'Feed', icone: 'home', fim: true },
-  { para: '/buscar', nome: 'Buscar', icone: 'search' },
+  { para: '/', nome: 'Início', icone: 'home', fim: true },
+  { para: '/buscar', nome: 'Explorar', icone: 'search' },
   { para: '/desafios', nome: 'Desafios', icone: 'award' },
   { para: '/recompensas', nome: 'Recompensas', icone: 'gift' },
   { para: '/perfil', nome: 'Perfil', icone: 'user' },
@@ -17,6 +17,7 @@ const itens = [
 export default function Shell() {
   const { usuario, sair } = useAuth();
   const navegar = useNavigate();
+  const local = useLocation();
   const [registrando, setRegistrando] = useState(false);
   const [ultimaPostagem, setUltimaPostagem] = useState(null);
   const [aviso, setAviso] = useState('');
@@ -46,13 +47,12 @@ export default function Shell() {
   return (
     <>
       <header className="topo">
-        <Link to="/" className="marca"><img src="/logo-arvore.png" alt="" /><span>CREATE IT</span></Link>
+        <Link to="/" aria-label="Create It — início" className="marca"><img src="/marca-arvore-verde.png" alt="" /><span>CREATE IT</span></Link>
         <form className="busca-topo" onSubmit={buscar} role="search">
           <Icone nome="search" tamanho={18} />
           <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar pessoas, ações ou recompensas" aria-label="Buscar" />
         </form>
         <div className="topo-acoes">
-          <span className="saldo-chip"><Icone nome="leaf" tamanho={16} />{fmt(usuario.pontos_ecologicos)} pts</span>
           <button className="icone-btn" aria-label="Notificações"><Icone nome="bell" tamanho={22} /></button>
           <Link to="/perfil" aria-label="Meu perfil"><Avatar nome={usuario.nome} /></Link>
         </div>
@@ -60,20 +60,27 @@ export default function Shell() {
 
       <div className="app">
         <nav className="menu" aria-label="Menu principal">
+          <Link to="/" className="marca marca-menu"><img src="/marca-arvore-verde.png" alt="" /><span>CREATE IT</span></Link>
           {itens.map((i) => (
             <NavLink key={i.para} to={i.para} end={i.fim} className={({ isActive }) => (isActive ? 'ativo' : '')}>
               <Icone nome={i.icone} />{i.nome}
             </NavLink>
           ))}
+          {usuario.id_patrocinador && (
+            <NavLink to="/patrocinador" className={({ isActive }) => (isActive ? 'ativo' : '')}><Icone nome="loja" />Patrocinador</NavLink>
+          )}
           {usuario.admin && (
             <NavLink to="/admin" className={({ isActive }) => (isActive ? 'ativo' : '')}><Icone nome="escudo" />Admin</NavLink>
           )}
           <button className="btn btn-primario" onClick={() => setRegistrando(true)}><Icone nome="plus" />REGISTRAR AÇÃO</button>
-          <button className="menu-item sair" onClick={sair}><Icone nome="logout" />Sair</button>
+          <div className="usuario-menu"><Avatar nome={usuario.nome} /><Link to="/perfil"><strong>{usuario.nome}</strong><small>@{usuario.usuario}{usuario.cidade && ` · ${usuario.cidade}`}</small></Link><button className="icone-btn" onClick={sair} aria-label="Sair"><Icone nome="logout" /></button></div>
         </nav>
 
         <main>
-          <Outlet context={{ abrirRegistro: () => setRegistrando(true), ultimaPostagem, avisar }} />
+          {/* a key faz a página "entrar" de novo a cada troca de rota (animação no CSS) */}
+          <div key={local.pathname} className="pagina">
+            <Outlet context={{ abrirRegistro: () => setRegistrando(true), ultimaPostagem, avisar }} />
+          </div>
         </main>
       </div>
 
@@ -88,7 +95,7 @@ export default function Shell() {
       </nav>
 
       {registrando && <RegistrarAcao aoFechar={fecharRegistro} aoPublicar={publicada} />}
-      {aviso && <div className="aviso" role="status">{aviso}</div>}
+      {aviso && <div key={aviso} className="aviso" role="status">{aviso}</div>}
     </>
   );
 }
