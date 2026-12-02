@@ -1,6 +1,6 @@
 # Create It: banco em MySQL
 
-Versão MySQL 8 dos scripts de `database/` (que são PostgreSQL/Supabase). Sugestão: salvar esta pasta como `database-mysql/` no repositório.
+Versão MySQL 8 dos scripts de `database/` (que são PostgreSQL/Supabase). É esta a versão usada em produção.
 
 ## Como rodar
 
